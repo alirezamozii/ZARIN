@@ -20,10 +20,13 @@ import {
   CircleDot,
   RefreshCw,
 } from 'lucide-react';
-import { motion } from 'motion/react';
-import { MaskedLine, Reveal } from '@/components/motion/MotionProvider';
+import { Reveal } from '@/components/motion/MotionProvider';
+import {
+  GoldRateTickerSkeleton,
+  HeroInvoiceCardSkeleton,
+} from '@/components/ui/LuxurySkeleton';
+import { SkeletonImage } from '@/components/ui/SkeletonImage';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
-import { GoldRateTickerSkeleton } from '@/components/ui/LuxurySkeleton';
 import { calculateGoldInvoice, formatToman, toPersianDigits } from '@/lib/gold-math';
 import { PARTNER_GALLERIES } from '@/lib/site-data';
 import { cn } from '@/lib/utils';
@@ -68,25 +71,30 @@ export function HeroSection() {
   const [splitPercent, setSplitPercent] = useState<number>(50);
   const [dragging, setDragging] = useState(false);
   const [rates, setRates] = useState<GoldRateData | null>(null);
-  const [ratesLoading, setRatesLoading] = useState(true);
+  const [refreshingRates, setRefreshingRates] = useState(false);
   const sliderRef = useRef<HTMLDivElement>(null);
 
   const fetchRates = useCallback(async () => {
+    setRefreshingRates(true);
     try {
-      const res = await fetch('/api/gold-rate', { cache: 'no-store' });
+      const [res] = await Promise.all([
+        fetch('/api/gold-rate', { cache: 'no-store' }),
+        new Promise((resolve) => window.setTimeout(resolve, 260)),
+      ]);
       if (!res.ok) return;
       const data = (await res.json()) as GoldRateData;
       setRates(data);
     } catch {
       // keep fallback numbers smoothly
     } finally {
-      setRatesLoading(false);
+      setRefreshingRates(false);
     }
   }, []);
 
   useEffect(() => {
     let active = true;
     async function loadInitial() {
+      if (document.visibilityState !== 'visible') return;
       try {
         const res = await fetch('/api/gold-rate', { cache: 'no-store' });
         if (!res.ok || !active) return;
@@ -94,14 +102,14 @@ export function HeroSection() {
         if (active) setRates(data);
       } catch {
         // keep fallback numbers smoothly
-      } finally {
-        if (active) setRatesLoading(false);
       }
     }
     void loadInitial();
     const interval = window.setInterval(() => {
-      void loadInitial();
-    }, 45_000);
+      if (document.visibilityState === 'visible') {
+        void loadInitial();
+      }
+    }, 60_000);
     return () => {
       active = false;
       window.clearInterval(interval);
@@ -143,20 +151,25 @@ export function HeroSection() {
   const marqueeItems = [...PARTNER_GALLERIES, ...PARTNER_GALLERIES];
 
   return (
-    <section className="relative overflow-x-clip atelier-silk-canvas pt-6 sm:pt-10 lg:pt-12 pb-16 sm:pb-24">
-      {/* Subtle architectural top horizon hairline */}
+    <section className="relative overflow-hidden atelier-hero-canvas pt-6 sm:pt-10 lg:pt-12 pb-16 sm:pb-24">
+      {/* Single composited GPU champagne-emerald light ribbon */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-[#d9a528]/35 to-transparent"
+        className="pointer-events-none absolute -inset-x-24 -inset-y-16 atelier-hero-sheen"
+      />
+      {/* Architectural champagne-gold top horizon hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-[#c89018]/45 to-transparent"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Live Gold Market Feed Strip (Wired to /api/gold-rate with Pearl-Gold Shimmer Skeleton) */}
+        {/* Live Gold Market Feed Strip (SSR-ready fallback + live /api/gold-rate sync with tailored skeleton) */}
         <div className="mb-7 sm:mb-9">
-          {ratesLoading ? (
+          {refreshingRates ? (
             <GoldRateTickerSkeleton />
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4d8bc] bg-[#fffdf8] px-4 py-2.5 shadow-xs text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfd0ad] bg-[#fffdf8]/95 px-4 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_10px_24px_-18px_rgba(4,33,25,0.28)] text-xs">
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <span className="inline-flex items-center gap-1.5 font-display font-black text-[#052b20]">
                   <TrendingUp className="h-3.5 w-3.5 text-[#bd8818]" aria-hidden="true" />
@@ -192,6 +205,7 @@ export function HeroSection() {
                 <button
                   type="button"
                   onClick={fetchRates}
+                  disabled={refreshingRates}
                   aria-label="بروزرسانی نرخ لحظه‌ای طلا"
                   className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#052b20] hover:bg-[#f2ebdc] transition-colors cursor-pointer"
                 >
@@ -206,49 +220,28 @@ export function HeroSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
           {/* Right Column: Monumental Persian Display Headline & Shimmer CTAs */}
           <div className="lg:col-span-5 text-center lg:text-right space-y-6">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="inline-flex items-center gap-2 rounded-full border border-[#e5d4a6] bg-[#fffdf7]/90 px-3.5 py-1.5 text-xs font-extrabold text-[#9b6c0e] shadow-xs"
-            >
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#e5d4a6] bg-[#fffdf7] px-3.5 py-1.5 text-xs font-extrabold text-[#9b6c0e] shadow-xs">
               <Sparkles className="h-3.5 w-3.5 text-[#d9a528]" aria-hidden="true" />
               <span>نسل جدید سیستم مدیریت و حسابداری طلافروشی</span>
-            </motion.div>
+            </div>
 
             <h1 className="font-display text-[2.25rem] sm:text-[3.3rem] lg:text-[3.75rem] font-black leading-[1.2] tracking-[-0.015em] text-[#052b20]">
-              <MaskedLine delay={0.04}>هر فروش را در ۵ ثانیه ببندید؛</MaskedLine>
+              <span className="block">هر فروش را در ۵ ثانیه ببندید؛</span>
               <span className="relative inline-block mt-1">
-                <MaskedLine delay={0.14} className="gold-text-gradient pb-1.5">
-                  گرم به گرم
-                </MaskedLine>
-                <motion.span
+                <span className="block gold-text-gradient pb-1.5">گرم به گرم</span>
+                <span
                   aria-hidden="true"
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: 0.72, delay: 0.34, ease: [0.16, 1, 0.3, 1] }}
-                  style={{ transformOrigin: 'right' }}
                   className="block h-[5px] w-full rounded-full bg-gradient-to-l from-[#e7be4d] via-[#f6dc8d] to-transparent"
                 />
               </span>
             </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="text-sm sm:text-[1.06rem] leading-8 text-[#364f46] max-w-xl mx-auto lg:mx-0"
-            >
+            <p className="text-sm sm:text-[1.06rem] leading-8 text-[#364f46] max-w-xl mx-auto lg:mx-0">
               با زرمیداس، مدیریت هوشمند طلافروشی را تجربه کنید؛ از خوانش مستقیم ترازو و صدور فاکتور رسمی تا تحلیل سود واقعی و حسابداری دوگانه ریالی و وزنی در یک پلتفرم یکپارچه.
-            </motion.p>
+            </p>
 
             {/* Mobile-Safe Stacked / Desktop Inline Luminous CTAs */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-1"
-            >
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-1">
               <Link
                 href="/auth"
                 className="btn-shimmer group inline-flex h-13 w-full sm:w-auto items-center justify-center gap-2.5 rounded-full emerald-surface px-8 text-sm sm:text-base font-extrabold text-white ring-1 ring-inset ring-[#e7be4d]/50 shadow-[0_18px_38px_-12px_rgba(4,33,25,0.62)] transition-all duration-200 hover:-translate-y-0.5 hover:ring-[#f4d67c] active:scale-[0.98] whitespace-nowrap"
@@ -265,15 +258,10 @@ export function HeroSection() {
               >
                 <span>تجربه دموی زنده</span>
               </Link>
-            </motion.div>
+            </div>
 
             {/* Open Hairline-Divided Trust Proof Strip */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
-              className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2 text-xs sm:text-sm"
-            >
+            <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2 text-xs sm:text-sm">
               <div className="flex items-center gap-1.5">
                 <div className="flex items-center gap-0.5 text-[#e4ab1d]" aria-label="امتیاز ۴٫۹ از ۵">
                   {[0, 1, 2, 3, 4].map((star) => (
@@ -292,16 +280,11 @@ export function HeroSection() {
                 </bdi>{' '}
                 طلافروش در سراسر کشور
               </p>
-            </motion.div>
+            </div>
           </div>
 
           {/* Left Column: Full-Range 0%–100% Illuminated Before / After Comparison Stage */}
-          <motion.div
-            initial={{ opacity: 0, y: 22, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.65, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 relative"
-          >
+          <div className="lg:col-span-7 relative">
             <div className="relative rounded-[28px] sm:rounded-[30px] border border-[#dfd2b4] bg-[#fffdf8] p-2 sm:p-3 shadow-[0_24px_48px_-24px_rgba(4,33,25,0.24)]">
               <div
                 ref={sliderRef}
@@ -336,34 +319,40 @@ export function HeroSection() {
                     style={{ opacity: splitPercent <= 74 ? 1 : 0 }}
                     className="hidden sm:block absolute top-14 right-5 w-[252px] rounded-2xl border border-[#e7be4d]/65 bg-[#fffdf8]/95 p-3.5 shadow-[0_16px_32px_-12px_rgba(4,33,25,0.48)] transition-opacity duration-150"
                   >
-                    <div className="flex items-center justify-between border-b border-[#efe9dc] pb-2">
-                      <span className="text-[11px] font-black text-[#052b20]">
-                        صدور فاکتور ۵ ثانیه‌ای
-                      </span>
-                      <span className="font-mono text-[10px] font-bold text-[#bd8818]">
-                        ZM-2088
-                      </span>
-                    </div>
-                    <div className="mt-2.5 space-y-1.5 text-[11px]">
-                      <div className="flex items-center justify-between text-[#314a41]">
-                        <span>وزن ترازو (۱۸ عیار)</span>
-                        <span className="font-extrabold tabular-nums text-[#052b20]">
-                          <bdi dir="ltr">۳٫۷۵۰</bdi> گرم
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between text-[#314a41]">
-                        <span>نرخ لحظه‌ای گرم</span>
-                        <bdi dir="ltr" className="font-extrabold tabular-nums text-[#052b20]">
-                          {formatToman(live18k)}
-                        </bdi>
-                      </div>
-                      <div className="mt-2 flex items-center justify-between rounded-xl bg-[#f1f8f5] px-2.5 py-1.5 font-black text-[#052b20]">
-                        <span>مبلغ خالص</span>
-                        <span className="tabular-nums text-[#0b4738]">
-                          <bdi dir="ltr">{formatToman(sampleInvoice.netPayable)}</bdi> ت
-                        </span>
-                      </div>
-                    </div>
+                    {refreshingRates ? (
+                      <HeroInvoiceCardSkeleton />
+                    ) : (
+                      <>
+                        <div className="flex items-center justify-between border-b border-[#efe9dc] pb-2">
+                          <span className="text-[11px] font-black text-[#052b20]">
+                            صدور فاکتور ۵ ثانیه‌ای
+                          </span>
+                          <span className="font-mono text-[10px] font-bold text-[#bd8818]">
+                            ZM-2088
+                          </span>
+                        </div>
+                        <div className="mt-2.5 space-y-1.5 text-[11px]">
+                          <div className="flex items-center justify-between text-[#314a41]">
+                            <span>وزن ترازو (۱۸ عیار)</span>
+                            <span className="font-extrabold tabular-nums text-[#052b20]">
+                              <bdi dir="ltr">۳٫۷۵۰</bdi> گرم
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between text-[#314a41]">
+                            <span>نرخ لحظه‌ای گرم</span>
+                            <bdi dir="ltr" className="font-extrabold tabular-nums text-[#052b20]">
+                              {formatToman(live18k)}
+                            </bdi>
+                          </div>
+                          <div className="mt-2 flex items-center justify-between rounded-xl bg-[#f1f8f5] px-2.5 py-1.5 font-black text-[#052b20]">
+                            <span>مبلغ خالص</span>
+                            <span className="tabular-nums text-[#0b4738]">
+                              <bdi dir="ltr">{formatToman(sampleInvoice.netPayable)}</bdi> ت
+                            </span>
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   {/* Top Badge: بعد از زرمیداس */}
@@ -515,7 +504,7 @@ export function HeroSection() {
                 </label>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {/* Seamless GPU Infinite Partner Gallery Marquee */}
@@ -569,13 +558,12 @@ export function HeroSection() {
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 rounded-[28px] sm:rounded-[32px] border border-[#e4d8bc] bg-[#fffdf8] p-5 sm:p-9 lg:p-10 shadow-[0_18px_40px_-28px_rgba(4,33,25,0.2)]">
             {/* Right Studio Jewelry Showcase */}
             <div className="lg:col-span-4 relative aspect-[4/3] w-full overflow-hidden rounded-[22px] border border-[#e3d7be] bg-[#f5f1e6]">
-              <Image
+              <SkeletonImage
                 src={jewelryShowcaseImg}
                 alt="ویترین لوکس طلا و جواهر مجهز به سیستم فروش زرمیداس"
                 fill
                 quality={78}
                 sizes="(min-width: 1024px) 30vw, 100vw"
-                referrerPolicy="no-referrer"
                 className="object-cover transition-transform duration-500 hover:scale-[1.03]"
               />
             </div>

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { SkeletonImage } from '@/components/ui/SkeletonImage';
 import {
   ChevronDown,
   Package,
@@ -55,13 +55,12 @@ export function FaqSection() {
           <Reveal x={18} y={0} className="lg:col-span-5 lg:sticky lg:top-24">
             <div className="rounded-[30px] border border-[#dfd4ba] bg-[#fcfbf7] p-5 sm:p-6 shadow-[0_24px_54px_-28px_rgba(4,33,25,0.22)]">
               <div className="relative aspect-square w-full max-w-[340px] mx-auto overflow-hidden rounded-[22px] border border-[#e6decb] bg-[#f8f4ea]">
-                <Image
+                <SkeletonImage
                   src={faqGuideImg}
                   alt="دفترچه راهنمای تخصصی نرم‌افزار طلافروشی زرمیداس"
                   fill
                   quality={78}
                   sizes="(min-width: 1024px) 340px, 90vw"
-                  referrerPolicy="no-referrer"
                   className="object-cover"
                 />
               </div>

@@ -1,0 +1,12 @@
+{
+  "/api/gold-rate/route": "app/api/gold-rate/route.js",
+  "/page": "app/page.js",
+  "/features/page": "app/features/page.js",
+  "/pricing/page": "app/pricing/page.js",
+  "/demo/page": "app/demo/page.js",
+  "/auth/page": "app/auth/page.js",
+  "/guide/page": "app/guide/page.js",
+  "/faq/page": "app/faq/page.js",
+  "/about/page": "app/about/page.js",
+  "/contact/page": "app/contact/page.js"
+}

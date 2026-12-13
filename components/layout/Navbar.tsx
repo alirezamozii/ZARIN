@@ -146,26 +146,37 @@ export function Navbar() {
     >
       <div
         className={cn(
-          'relative mx-auto max-w-[1380px] rounded-[24px] lg:rounded-full border transition-all duration-300 glass-pill-header',
+          'relative mx-auto max-w-[1380px] rounded-[24px] lg:rounded-full border transition-all duration-300',
           scrolled
-            ? 'border-[#d7c69c]/90 shadow-[0_22px_50px_-20px_rgba(4,33,25,0.28)]'
-            : 'border-[#e5d9be]/90'
+            ? 'navbar-3d-shell-scrolled border-[#c9b179]/90'
+            : 'navbar-3d-shell border-[#d8c79d]/95'
         )}
       >
-        <div className="flex h-[68px] lg:h-[82px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        {/* Top specular chamfered champagne-gold light catch */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-10 top-0 h-[1.5px] rounded-full bg-gradient-to-l from-transparent via-[#f6dc8d]/90 to-transparent"
+        />
+        {/* Subtle bottom architectural brass rim */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-16 bottom-0 h-[1px] rounded-full bg-gradient-to-l from-transparent via-[#bd8818]/40 to-transparent"
+        />
+
+        <div className="relative flex h-[68px] lg:h-[82px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-7">
           {/* Brand Logo */}
           <Link
             href="/"
             aria-label="صفحه اصلی زرمیداس"
-            className="flex items-center shrink-0 transition-transform duration-200 hover:scale-[1.02]"
+            className="flex items-center shrink-0 transition-transform duration-200 hover:scale-[1.02] active:translate-y-[1px]"
           >
             <ZarmidasLogo size="md" />
           </Link>
 
-          {/* Commanding Full Desktop Navigation (All 7 Core Destinations Directly Visible) */}
+          {/* Commanding Full Desktop Navigation inside Recessed 3D Tactile Track */}
           <nav
             aria-label="منوی اصلی"
-            className="hidden lg:flex items-center justify-center gap-1 xl:gap-1.5"
+            className="hidden lg:flex items-center justify-center gap-1 rounded-full border border-[#d9c8a0]/75 p-1.5 navbar-3d-track"
           >
             {/* Interactive Mega-Dropdown Trigger */}
             <div
@@ -180,10 +191,10 @@ export function Navbar() {
                 aria-haspopup="true"
                 onClick={() => setMegaOpen((prev) => !prev)}
                 className={cn(
-                  'inline-flex h-11 items-center gap-1.5 rounded-full px-3.5 xl:px-4 text-[13.5px] xl:text-[14.5px] font-extrabold transition-colors cursor-pointer whitespace-nowrap',
+                  'inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 xl:px-4 text-[13.5px] xl:text-[14px] font-extrabold transition-all duration-200 cursor-pointer whitespace-nowrap active:translate-y-[1px]',
                   pathname === '/features' || megaOpen
-                    ? 'bg-[#052b20] text-[#f4d67c]'
-                    : 'text-[#0b271f] hover:bg-[#f2ebdc] hover:text-[#052b20]'
+                    ? 'navbar-3d-pill-active'
+                    : 'text-[#0b271f] navbar-3d-pill-hover hover:text-[#052b20]'
                 )}
               >
                 <span>امکانات</span>
@@ -203,18 +214,22 @@ export function Navbar() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.98 }}
                     transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                    className="absolute right-0 top-full pt-3 w-[640px] z-50"
+                    className="absolute right-0 top-full pt-4 w-[650px] z-50"
                   >
-                    <div className="overflow-hidden rounded-[26px] border border-[#dfd2b2] bg-[#fffdf8] p-4 shadow-[0_24px_52px_-20px_rgba(4,33,25,0.28)]">
+                    <div className="relative overflow-hidden rounded-[28px] border border-[#d6c292] bg-gradient-to-b from-[#fffefb] to-[#f7efdd] p-4 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.98),0_6px_0_-2px_rgba(194,167,111,0.42),0_30px_60px_-20px_rgba(4,33,25,0.34)]">
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] bg-gradient-to-l from-transparent via-[#e7be4d] to-transparent"
+                      />
                       <div className="grid grid-cols-2 gap-2">
                         {FEATURE_MODULES.map(({ href, title, desc, Icon }) => (
                           <Link
                             key={href}
                             href={href}
                             onClick={() => setMegaOpen(false)}
-                            className="group flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-[#f5f0e3]"
+                            className="group flex items-start gap-3 rounded-2xl border border-transparent p-3 transition-all duration-150 hover:border-[#e2d3ae] hover:bg-white/90 hover:shadow-[0_8px_18px_-12px_rgba(4,33,25,0.22)]"
                           >
-                            <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl emerald-surface text-[#f4d67c] transition-transform duration-200 group-hover:scale-105">
+                            <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl btn-3d-emerald text-[#f4d67c] transition-transform duration-200 group-hover:-translate-y-0.5">
                               <Icon className="h-4.5 w-4.5" aria-hidden="true" />
                             </span>
                             <div className="space-y-0.5">
@@ -226,7 +241,7 @@ export function Navbar() {
                           </Link>
                         ))}
                       </div>
-                      <div className="mt-3 flex items-center justify-between border-t border-[#eee6d4] pt-3 px-2">
+                      <div className="mt-3 flex items-center justify-between border-t border-[#e5d8ba] pt-3 px-2">
                         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9b6c0e]">
                           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>همه ماژول‌ها با ۱۴ روز تست رایگان</span>
@@ -255,29 +270,23 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'relative inline-flex h-11 items-center rounded-full px-3 xl:px-4 text-[13.5px] xl:text-[14.5px] font-extrabold transition-colors whitespace-nowrap',
+                    'relative inline-flex h-10 items-center rounded-full px-3 xl:px-3.5 text-[13.5px] xl:text-[14px] font-extrabold transition-all duration-200 whitespace-nowrap active:translate-y-[1px]',
                     isActive
-                      ? 'text-[#052b20] bg-[#f3ecd9]'
-                      : 'text-[#1c3930] hover:bg-[#f4eee0]/85 hover:text-[#052b20]'
+                      ? 'navbar-3d-pill-active'
+                      : 'text-[#16362c] navbar-3d-pill-hover hover:text-[#052b20]'
                   )}
                 >
                   <span>{item.label}</span>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-1.5 inset-x-4 h-[2px] rounded-full bg-gradient-to-l from-[#d9a528] to-[#0b4738]"
-                    />
-                  )}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Desktop Primary Auth CTA + Clean Minimalist Mobile Trigger */}
+          {/* Desktop 3D Sculpted Primary Auth CTA + Tactile Mobile Trigger */}
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
               href="/auth"
-              className="btn-shimmer hidden sm:inline-flex h-11 lg:h-12 items-center justify-center gap-2 rounded-full emerald-surface px-5 lg:px-6 text-xs lg:text-sm font-black text-white ring-1 ring-inset ring-[#e7be4d]/45 shadow-[0_14px_30px_-12px_rgba(4,33,25,0.62)] transition-all duration-200 hover:-translate-y-0.5 hover:ring-[#f4d67c] whitespace-nowrap"
+              className="btn-shimmer btn-3d-emerald hidden sm:inline-flex h-11 lg:h-11 items-center justify-center gap-2 rounded-full px-5 lg:px-6 text-xs lg:text-sm font-black text-white ring-1 ring-inset ring-[#e7be4d]/55 transition-all duration-200 hover:-translate-y-0.5 hover:ring-[#f6dc8d] whitespace-nowrap"
             >
               <User className="h-4 w-4 text-[#f4d67c]" aria-hidden="true" />
               <span>ورود | ثبت نام</span>
@@ -289,12 +298,12 @@ export function Navbar() {
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={mobileOpen ? 'بستن منو' : 'باز کردن منو'}
-              className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-full text-[#052b20] hover:bg-[#efe8d8]/80 transition-colors cursor-pointer"
+              className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#dccba3] bg-gradient-to-b from-white to-[#f4ead4] text-[#052b20] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_3px_0_rgba(196,174,126,0.45),0_8px_14px_-8px_rgba(4,33,25,0.22)] active:translate-y-[1px] transition-all cursor-pointer"
             >
               {mobileOpen ? (
-                <X className="h-6 w-6" aria-hidden="true" />
+                <X className="h-5 w-5" aria-hidden="true" />
               ) : (
-                <Menu className="h-6 w-6" aria-hidden="true" />
+                <Menu className="h-5 w-5" aria-hidden="true" />
               )}
             </button>
           </div>

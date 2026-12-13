@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   ArrowLeft,
   Diamond,
@@ -23,6 +22,8 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Reveal } from '@/components/motion/MotionProvider';
+import { MonitorTabSkeleton } from '@/components/ui/LuxurySkeleton';
+import { SkeletonImage } from '@/components/ui/SkeletonImage';
 import { calculateGoldInvoice, formatToman } from '@/lib/gold-math';
 import { cn } from '@/lib/utils';
 import counterHardwareImg from '@/src/assets/images/counter_hardware_kit_1797101683356.jpg';
@@ -114,7 +115,29 @@ const CORE_CARDS = [
 
 export function PlatformHardwareSection() {
   const [activeTab, setActiveTab] = useState<PreviewTab>('dashboard');
+  const [tabLoading, setTabLoading] = useState(false);
   const [goldRate18k, setGoldRate18k] = useState<number>(5_180_000);
+  const tabTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (tabTimerRef.current !== null) {
+        window.clearTimeout(tabTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleTabChange = (nextTab: PreviewTab) => {
+    if (nextTab === activeTab) return;
+    setActiveTab(nextTab);
+    setTabLoading(true);
+    if (tabTimerRef.current !== null) {
+      window.clearTimeout(tabTimerRef.current);
+    }
+    tabTimerRef.current = window.setTimeout(() => {
+      setTabLoading(false);
+    }, 180);
+  };
 
   const adjustRate = (delta: number) => {
     setGoldRate18k((prev) => Math.min(8_500_000, Math.max(3_500_000, prev + delta)));
@@ -259,7 +282,7 @@ export function PlatformHardwareSection() {
                             role="tab"
                             type="button"
                             aria-selected={isSelected}
-                            onClick={() => setActiveTab(id)}
+                            onClick={() => handleTabChange(id)}
                             className={cn(
                               'relative flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer',
                               isSelected ? 'text-[#042119] font-bold' : 'text-white/75 hover:text-white'
@@ -297,7 +320,17 @@ export function PlatformHardwareSection() {
                 {/* Main Monitor Canvas */}
                 <div className="sm:col-span-8 p-4 sm:p-5 flex flex-col justify-between">
                   <AnimatePresence mode="wait">
-                    {activeTab === 'dashboard' && (
+                    {tabLoading ? (
+                      <motion.div
+                        key={`skeleton-${activeTab}`}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.12 }}
+                      >
+                        <MonitorTabSkeleton tab={activeTab} />
+                      </motion.div>
+                    ) : activeTab === 'dashboard' && (
                       <motion.div
                         key="dashboard"
                         initial={{ opacity: 0, y: 8 }}
@@ -380,7 +413,7 @@ export function PlatformHardwareSection() {
                       </motion.div>
                     )}
 
-                    {activeTab === 'sales' && (
+                    {!tabLoading && activeTab === 'sales' && (
                       <motion.div
                         key="sales"
                         initial={{ opacity: 0, y: 8 }}
@@ -427,7 +460,7 @@ export function PlatformHardwareSection() {
                       </motion.div>
                     )}
 
-                    {activeTab === 'inventory' && (
+                    {!tabLoading && activeTab === 'inventory' && (
                       <motion.div
                         key="inventory"
                         initial={{ opacity: 0, y: 8 }}
@@ -470,7 +503,7 @@ export function PlatformHardwareSection() {
                       </motion.div>
                     )}
 
-                    {activeTab === 'accounting' && (
+                    {!tabLoading && activeTab === 'accounting' && (
                       <motion.div
                         key="accounting"
                         initial={{ opacity: 0, y: 8 }}
@@ -608,13 +641,12 @@ export function PlatformHardwareSection() {
             {/* Left Hardware Studio Photo + Precision Scale Readout Strip */}
             <div className="lg:col-span-6 space-y-3">
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[22px] border border-[#dcd0b6] bg-[#fcfbf7] shadow-inner">
-                <Image
+                <SkeletonImage
                   src={counterHardwareImg}
                   alt="ترازوی دقیق زرگری، بارکدخوان و چاپگر لیبل سازگار با نرم‌افزار زرمیداس"
                   fill
                   quality={78}
                   sizes="(min-width: 1024px) 46vw, 100vw"
-                  referrerPolicy="no-referrer"
                   className="object-cover transition-transform duration-500 hover:scale-[1.03]"
                 />
               </div>
@@ -638,13 +670,13 @@ export function PlatformHardwareSection() {
             <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="flex items-center gap-5 text-center md:text-right">
                 <div className="hidden sm:block relative h-20 w-24 overflow-hidden rounded-2xl border border-[#e7be4d]/45 shrink-0 shadow-lg">
-                  <Image
+                  <SkeletonImage
                     src={footerVelvetImg}
                     alt="جواهرات طلا و زمرد"
                     fill
                     quality={75}
                     sizes="96px"
-                    referrerPolicy="no-referrer"
+                    skeletonTone="dark"
                     className="object-cover"
                   />
                 </div>

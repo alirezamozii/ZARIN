@@ -1,29 +1,13 @@
-import dynamic from 'next/dynamic';
 import { HeroSection } from '@/components/home/HeroSection';
 import { ControlStatementSection } from '@/components/home/ControlStatementSection';
+import { PlatformHardwareSection } from '@/components/home/PlatformHardwareSection';
+import { InventorySecuritySection } from '@/components/home/InventorySecuritySection';
+import { ComparisonSection } from '@/components/home/ComparisonSection';
+import { WorkflowTimelineSection } from '@/components/home/WorkflowTimelineSection';
+import { StaffPricingDemoSection } from '@/components/home/StaffPricingDemoSection';
+import { TestimonialsSection } from '@/components/home/TestimonialsSection';
+import { FaqSection } from '@/components/home/FaqSection';
 import { FAQ_ITEMS } from '@/lib/site-data';
-
-const PlatformHardwareSection = dynamic(() =>
-  import('@/components/home/PlatformHardwareSection').then((m) => m.PlatformHardwareSection)
-);
-const InventorySecuritySection = dynamic(() =>
-  import('@/components/home/InventorySecuritySection').then((m) => m.InventorySecuritySection)
-);
-const ComparisonSection = dynamic(() =>
-  import('@/components/home/ComparisonSection').then((m) => m.ComparisonSection)
-);
-const WorkflowTimelineSection = dynamic(() =>
-  import('@/components/home/WorkflowTimelineSection').then((m) => m.WorkflowTimelineSection)
-);
-const StaffPricingDemoSection = dynamic(() =>
-  import('@/components/home/StaffPricingDemoSection').then((m) => m.StaffPricingDemoSection)
-);
-const TestimonialsSection = dynamic(() =>
-  import('@/components/home/TestimonialsSection').then((m) => m.TestimonialsSection)
-);
-const FaqSection = dynamic(() =>
-  import('@/components/home/FaqSection').then((m) => m.FaqSection)
-);
 
 const faqSchema = {
   '@context': 'https://schema.org',

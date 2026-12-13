@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
   ShieldCheck,
@@ -16,6 +16,7 @@ import {
   PhoneCall,
 } from 'lucide-react';
 import { Reveal } from '@/components/motion/MotionProvider';
+import { LuxurySkeleton } from '@/components/ui/LuxurySkeleton';
 import { formatToman } from '@/lib/gold-math';
 import { validateIranianMobile, validateRequiredText } from '@/lib/validation';
 import { cn } from '@/lib/utils';
@@ -106,6 +107,28 @@ const HOME_PLANS = [
 
 export function StaffPricingDemoSection() {
   const [billing, setBilling] = useState<'annual' | 'monthly'>('annual');
+  const [billingUpdating, setBillingUpdating] = useState(false);
+  const billingTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (billingTimerRef.current !== null) {
+        window.clearTimeout(billingTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleBillingSwitch = (nextBilling: 'annual' | 'monthly') => {
+    if (nextBilling === billing) return;
+    setBilling(nextBilling);
+    setBillingUpdating(true);
+    if (billingTimerRef.current !== null) {
+      window.clearTimeout(billingTimerRef.current);
+    }
+    billingTimerRef.current = window.setTimeout(() => {
+      setBillingUpdating(false);
+    }, 170);
+  };
 
   // Inline demo request state wired to real POST /api/demo-request
   const [fullName, setFullName] = useState('');
@@ -223,7 +246,7 @@ export function StaffPricingDemoSection() {
             <div className="inline-flex items-center gap-1 rounded-full border border-[#dfd3b8] bg-white p-1 shadow-xs">
               <button
                 type="button"
-                onClick={() => setBilling('annual')}
+                onClick={() => handleBillingSwitch('annual')}
                 className={cn(
                   'rounded-full px-5 py-2 text-xs sm:text-sm font-extrabold transition-all cursor-pointer',
                   billing === 'annual'
@@ -235,7 +258,7 @@ export function StaffPricingDemoSection() {
               </button>
               <button
                 type="button"
-                onClick={() => setBilling('monthly')}
+                onClick={() => handleBillingSwitch('monthly')}
                 className={cn(
                   'rounded-full px-5 py-2 text-xs sm:text-sm font-extrabold transition-all cursor-pointer',
                   billing === 'monthly'
@@ -288,7 +311,12 @@ export function StaffPricingDemoSection() {
                     </div>
 
                     <div className="border-y border-current/10 py-4">
-                      {price === 0 ? (
+                      {billingUpdating && price > 0 ? (
+                        <LuxurySkeleton
+                          tone={plan.highlight ? 'dark' : 'light'}
+                          className="h-8 w-36 rounded-xl"
+                        />
+                      ) : price === 0 ? (
                         <p className="font-display text-2xl font-black text-[#0b4738]">
                           رایگان
                         </p>

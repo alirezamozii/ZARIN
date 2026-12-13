@@ -50,16 +50,8 @@ export function TestimonialsSection() {
     <section
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="cv-section relative bg-[#fcfbf7] py-20 sm:py-28 px-4 sm:px-6 overflow-x-clip"
+      className="cv-section relative atelier-silk-canvas py-20 sm:py-28 px-4 sm:px-6 overflow-x-clip"
     >
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(60% 55% at 50% 10%, rgba(236, 198, 92, 0.14) 0%, transparent 65%)',
-        }}
-        aria-hidden="true"
-      />
 
       <div className="relative z-10 mx-auto max-w-7xl">
         {/* Section Heading */}
